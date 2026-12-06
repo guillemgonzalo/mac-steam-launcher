@@ -1,0 +1,11 @@
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  shellcheck:
+    runs-on: [self-hosted, macos-local]
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck play.sh

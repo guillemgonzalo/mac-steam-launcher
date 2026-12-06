@@ -34,7 +34,13 @@ case "$id:${FORCE_WINE:-}" in
   2835570:) native="$HERE/runtimes/GodotSteam-4.1.1.app/Contents/MacOS/godot"
             pack="$APPS/common/Buckshot Roulette/Buckshot Roulette_windows/Buckshot Roulette.exe" ;;
   4108000:) native="$HERE/runtimes/Godot-4.5.2-MachineParty.app/Contents/MacOS/Godot"
-            pack="$APPS/common/party project/Machine Party_Windows/Machine Party.pck" ;;
+            # audio_gate has no macOS build, so the game's bus layout fails to load and
+            # the menus break (can't enter lobbies). Swap in a copy without the Gate effect
+            # via override.cfg, which Godot reads next to the pack: hence the symlink.
+            pack="$HERE/runtimes/machine-party/Machine Party.pck"
+            mkdir -p "${pack%/*}"
+            ln -sf "$APPS/common/party project/Machine Party_Windows/Machine Party.pck" "$pack"
+            printf '[audio]\nbuses/default_bus_layout="%s"\n' "$HERE/machine-party/bus_layout.tres" > "${pack%/*}/override.cfg" ;;
 esac
 if [[ -n ${native:-} ]]; then
   if [[ ! -x $native ]]; then # first run on this machine: fetch the runtime
@@ -46,7 +52,6 @@ if [[ -n ${native:-} ]]; then
         get r.zip https://codeberg.org/godotsteam/godotsteam/releases/download/v4.4/macos-g411-s158-gs44.zip
         unzip -q "$tmp/r.zip" -d "$tmp" && app="$tmp/GodotEditor.app" ;;
       4108000) # official Godot 4.5.2 + the game's GDExtensions, loaded from Contents/Frameworks.
-        # audio_gate has no macOS build: bus layout falls back to Master (no voice chat/volume sliders).
         get g.zip https://github.com/godotengine/godot-builds/releases/download/4.5.2-stable/Godot_v4.5.2-stable_macos.universal.zip
         get s.zip https://codeberg.org/godotsteam/godotsteam/releases/download/v4.14-gde/godotsteam-4.14-gdextension-plugin-4.4.zip
         unzip -q "$tmp/g.zip" -d "$tmp" && unzip -q "$tmp/s.zip" -d "$tmp/s" && app="$tmp/Godot.app"

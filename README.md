@@ -1,4 +1,4 @@
-# Game_Porting_Toolkit
+# mac-steam-launcher
 
 Launch the Windows Steam games installed in the CrossOver `Steam` bottle.
 

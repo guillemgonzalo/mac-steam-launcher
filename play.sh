@@ -56,6 +56,11 @@ if [[ -n ${native:-} ]]; then
         get s.zip https://codeberg.org/godotsteam/godotsteam/releases/download/v4.14-gde/godotsteam-4.14-gdextension-plugin-4.4.zip
         unzip -q "$tmp/g.zip" -d "$tmp" && unzip -q "$tmp/s.zip" -d "$tmp/s" && app="$tmp/Godot.app"
         mkdir -p "$app/Contents/Frameworks" && cp -R "$tmp/s/addons/godotsteam/osx/"* "$app/Contents/Frameworks/"
+        # One shared libsteam_api: a second copy inside the framework would stay uninitialized
+        # for steam-multiplayer-peer ("Supplied MultiplayerPeer must be connecting or connected").
+        for v in debug release; do
+          ln -sf ../libsteam_api.dylib "$app/Contents/Frameworks/libgodotsteam.macos.template_$v.framework/libsteam_api.dylib"
+        done
         for v in debug release; do
           f=libsteam-multiplayer-peer.macos.template_$v.universal.dylib
           curl -fL -o "$app/Contents/Frameworks/$f" "https://raw.githubusercontent.com/expressobits/steam-multiplayer-peer/addon-0.2.4/addons/steam-multiplayer-peer/macos/$f"

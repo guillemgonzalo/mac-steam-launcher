@@ -33,14 +33,35 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 case "$id:${FORCE_WINE:-}" in
   2835570:) native="$HERE/runtimes/GodotSteam-4.1.1.app/Contents/MacOS/godot"
             pack="$APPS/common/Buckshot Roulette/Buckshot Roulette_windows/Buckshot Roulette.exe" ;;
+  4108000:) native="$HERE/runtimes/Godot-4.5.2-MachineParty.app/Contents/MacOS/Godot"
+            # audio_gate has no macOS build, so the game's bus layout fails to load and
+            # the menus break (can't enter lobbies). Swap in a copy without the Gate effect
+            # via override.cfg, which Godot reads next to the pack: hence the symlink.
+            pack="$HERE/runtimes/machine-party/Machine Party.pck"
+            mkdir -p "${pack%/*}"
+            ln -sf "$APPS/common/party project/Machine Party_Windows/Machine Party.pck" "$pack"
+            printf '[audio]\nbuses/default_bus_layout="%s"\n' "$HERE/machine-party/bus_layout.tres" > "${pack%/*}/override.cfg" ;;
 esac
 if [[ -n ${native:-} ]]; then
-  if [[ ! -x $native ]]; then # first run on this machine: fetch GodotSteam 4.4 (Godot 4.1.1)
+  if [[ ! -x $native ]]; then # first run on this machine: fetch the runtime
     echo "Downloading native Godot runtime..."
     tmp=$(mktemp -d)
-    curl -fL -o "$tmp/r.zip" https://codeberg.org/godotsteam/godotsteam/releases/download/v4.4/macos-g411-s158-gs44.zip
-    unzip -q "$tmp/r.zip" -d "$tmp"
-    mkdir -p "$HERE/runtimes" && mv "$tmp/GodotEditor.app" "${native%/Contents/MacOS/godot}"
+    get() { curl -fL -o "$tmp/$1" "$2"; }
+    case $id in
+      2835570) # GodotSteam 4.4 (Godot 4.1.1)
+        get r.zip https://codeberg.org/godotsteam/godotsteam/releases/download/v4.4/macos-g411-s158-gs44.zip
+        unzip -q "$tmp/r.zip" -d "$tmp" && app="$tmp/GodotEditor.app" ;;
+      4108000) # official Godot 4.5.2 + the game's GDExtensions, loaded from Contents/Frameworks.
+        get g.zip https://github.com/godotengine/godot-builds/releases/download/4.5.2-stable/Godot_v4.5.2-stable_macos.universal.zip
+        get s.zip https://codeberg.org/godotsteam/godotsteam/releases/download/v4.14-gde/godotsteam-4.14-gdextension-plugin-4.4.zip
+        unzip -q "$tmp/g.zip" -d "$tmp" && unzip -q "$tmp/s.zip" -d "$tmp/s" && app="$tmp/Godot.app"
+        mkdir -p "$app/Contents/Frameworks" && cp -R "$tmp/s/addons/godotsteam/osx/"* "$app/Contents/Frameworks/"
+        for v in debug release; do
+          f=libsteam-multiplayer-peer.macos.template_$v.universal.dylib
+          curl -fL -o "$app/Contents/Frameworks/$f" "https://raw.githubusercontent.com/expressobits/steam-multiplayer-peer/addon-0.2.4/addons/steam-multiplayer-peer/macos/$f"
+        done ;;
+    esac
+    mkdir -p "$HERE/runtimes" && mv "$app" "${native%/Contents/MacOS/*}"
     echo "$id" > "$(dirname "$native")/steam_appid.txt"
     rm -rf "$tmp"
   fi

@@ -23,4 +23,10 @@ built with Godot 4.1.1 + GodotSteam; `play.sh` downloads the matching
 [GodotSteam 4.4](https://codeberg.org/godotsteam/godotsteam/releases/tag/v4.4)
 macOS build into `runtimes/` on first launch.
 
-Native saves and settings: `~/Library/Application Support/Godot/app_userdata/Buckshot Roulette`.
+Machine Party (Godot 4.5.2) runs its `.pck` on the official Godot 4.5.2 macOS build,
+with the game's GDExtensions for macOS (GodotSteam 4.14, steam-multiplayer-peer 0.2.4)
+in `Contents/Frameworks`. Its `audio_gate` extension (voice chat noise gate) has
+no macOS build, so `play.sh` points the game at `machine-party/bus_layout.tres`, its
+bus layout without the Gate effect, through an `override.cfg` next to a symlinked pack.
+
+Native saves and settings: `~/Library/Application Support/Godot/app_userdata/<game>`.

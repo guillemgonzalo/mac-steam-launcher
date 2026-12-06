@@ -10,9 +10,10 @@ Requires: Apple Silicon Mac, CrossOver with a bottle named `Steam` (override wit
 FORCE_WINE=1 ./play.sh buckshot  # skip native runtime, use CrossOver
 ```
 
-DirectX games run through CrossOver with D3DMetal (Apple GPTK). CrossOver's
-D3DMetal was replaced with GPTK 4.0b3; originals are in
-`/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/lib64/apple_gptk/*.old`.
+DirectX games run through CrossOver with D3DMetal (Apple GPTK). Optional: update
+CrossOver's D3DMetal to a newer GPTK (Apple Developer download, "Evaluation
+environment for Windows games") with the steps in its Read Me; it keeps the
+originals as `apple_gptk/*.old`. Redo after each CrossOver update.
 
 ## Native Godot runtimes (`runtimes/`, not in git)
 

@@ -44,7 +44,18 @@ if [[ -n ${native:-} ]]; then
     echo "$id" > "$(dirname "$native")/steam_appid.txt"
     rm -rf "$tmp"
   fi
-  pgrep -xq steam_osx || open -ga Steam # achievements/online need native Steam running
+  # The game connects to Steam once at startup (multiplayer/achievements), so native
+  # Steam must be up first. Full path: "open -a Steam" can pick CrossOver's steam.app.
+  if ! pgrep -xq steam_osx; then
+    echo "Starting Steam..."
+    open -g /Applications/Steam.app
+    reg="$HOME/Library/Application Support/Steam/registry.vdf"
+    for _ in {1..90}; do
+      grep -q '"SteamPID"[[:space:]]*"[1-9]' "$reg" 2>/dev/null && break
+      sleep 1
+    done
+    sleep 10 # ponytail: fixed wait for login after client start; poll logs if too short
+  fi
   exec "$native" --main-pack "$pack" "${@:2}"
 fi
 
